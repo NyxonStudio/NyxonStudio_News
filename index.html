@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nyxon Studio — Разработка игр</title>
+<!-- Правильный viewport для мобильных устройств -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nyxon Studio — Game Development</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -21,7 +22,10 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   
-  html { scroll-behavior: smooth; }
+  html { 
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%; /* Запрет авто-масштабирования текста на iOS */
+  }
   
   body {
     font-family: 'Inter', sans-serif;
@@ -30,16 +34,19 @@
     line-height: 1.6;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Хедер */
+  /* Header */
   header {
-    position: fixed; top: 0; width: 100%; z-index: 100;
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
     background: rgba(5, 5, 5, 0.85);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     padding: 24px 40px;
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid var(--border);
+    transition: padding 0.3s ease;
   }
   
   .logo { 
@@ -47,24 +54,36 @@
     font-size: 18px; font-weight: 700; letter-spacing: 2px; 
     color: var(--text); text-decoration: none;
     display: flex; align-items: center; gap: 10px;
+    white-space: nowrap;
   }
   
   .logo span { color: var(--accent); }
 
+  nav {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto; /* Позволяет скроллить меню, если не влезает */
+    scrollbar-width: none; /* Скрываем скроллбар в Firefox */
+  }
+  
+  nav::-webkit-scrollbar { display: none; } /* Скрываем скроллбар в Chrome/Safari */
+  
   nav a {
-    color: var(--text-muted); text-decoration: none; margin-left: 40px;
+    color: var(--text-muted); text-decoration: none; 
     font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
     transition: color 0.3s; font-family: var(--font-mono);
+    white-space: nowrap;
+    padding: 8px 0;
   }
   
   nav a:hover { color: var(--text); }
 
-  /* Главный экран (Hero) */
+  /* Hero */
   .hero {
     min-height: 100vh;
     display: flex; flex-direction: column;
     justify-content: center;
-    padding: 150px 40px 80px;
+    padding: 180px 40px 100px;
     max-width: 1400px;
     margin: 0 auto;
     position: relative;
@@ -83,6 +102,7 @@
     display: flex; justify-content: space-between; align-items: flex-end;
     border-bottom: 1px solid var(--border);
     padding-bottom: 20px; margin-bottom: 40px;
+    flex-wrap: wrap; gap: 10px;
   }
 
   .hero-top p {
@@ -91,12 +111,14 @@
   }
 
   .hero h1 {
-    font-size: clamp(48px, 8vw, 100px);
+    /* Адаптивный размер шрифта: от 40px на мобильных до 100px на ПК */
+    font-size: clamp(40px, 8vw, 100px);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -2px;
     text-transform: uppercase;
     color: var(--text);
+    word-break: break-word;
   }
 
   .hero h1 span {
@@ -111,16 +133,17 @@
 
   .hero-desc {
     max-width: 500px;
-    font-size: 16px; color: var(--text-muted);
+    font-size: clamp(15px, 2vw, 16px); 
+    color: var(--text-muted);
   }
 
   .hero-buttons {
     display: flex; flex-wrap: wrap; gap: 15px;
   }
 
-  /* Кнопки */
+  /* Buttons */
   .btn {
-    display: inline-flex; align-items: center; gap: 10px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     padding: 16px 36px;
     background: var(--text); color: var(--bg); 
     text-decoration: none; font-family: var(--font-mono); font-weight: 700;
@@ -129,6 +152,7 @@
     border-radius: var(--radius);
     transition: all 0.3s ease;
     cursor: pointer;
+    min-height: 48px; /* Удобный размер для пальца */
   }
   
   .btn:hover {
@@ -146,7 +170,7 @@
   .btn:hover .arrow { transform: translateX(5px); }
   .arrow { transition: transform 0.3s ease; }
 
-  /* Бегущая строка */
+  /* Marquee */
   .marquee {
     background: var(--text);
     color: var(--bg);
@@ -166,6 +190,7 @@
   .marquee-content {
     display: flex;
     animation: scroll 20s linear infinite;
+    will-change: transform; /* Оптимизация анимации для мобилок */
   }
 
   .marquee-content span {
@@ -183,7 +208,7 @@
     100% { transform: translateX(-50%); }
   }
 
-  /* Общие стили секций */
+  /* Sections */
   section { 
     padding: 120px 40px; 
     max-width: 1400px; 
@@ -195,10 +220,12 @@
     margin-bottom: 60px;
     border-bottom: 1px solid var(--border);
     padding-bottom: 20px;
+    flex-wrap: wrap; gap: 10px;
   }
 
   h2 {
-    font-size: 32px; font-weight: 600; 
+    font-size: clamp(24px, 4vw, 32px); 
+    font-weight: 600; 
     text-transform: uppercase; letter-spacing: 1px;
   }
 
@@ -206,10 +233,10 @@
     font-family: var(--font-mono); color: var(--text-muted); font-size: 14px;
   }
 
-  /* О студии (Статистика) */
+  /* About */
   .about-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 30px;
   }
 
@@ -224,7 +251,8 @@
   }
 
   .stat-card h3 {
-    font-size: 48px; font-weight: 800; color: var(--text);
+    font-size: clamp(36px, 5vw, 48px); 
+    font-weight: 800; color: var(--text);
     line-height: 1; margin-bottom: 10px;
   }
 
@@ -233,7 +261,7 @@
     text-transform: uppercase;
   }
 
-  /* Проекты */
+  /* Projects */
   .project-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -262,7 +290,8 @@
   }
 
   .project-info h3 {
-    font-size: 42px; margin-bottom: 20px; color: var(--text);
+    font-size: clamp(32px, 5vw, 42px); 
+    margin-bottom: 20px; color: var(--text);
     text-transform: uppercase; letter-spacing: -1px;
   }
 
@@ -285,7 +314,7 @@
     flex: 0 0 auto;
   }
 
-  /* Плашка "Другие проекты" */
+  /* Future Projects */
   .future-projects {
     margin-top: 40px;
     padding: 40px;
@@ -311,7 +340,7 @@
     text-transform: uppercase; letter-spacing: 1px;
   }
 
-  /* Команда */
+  /* Team */
   .team-list {
     display: flex; flex-direction: column;
     border-top: 1px solid var(--border);
@@ -322,6 +351,7 @@
     padding: 30px 0;
     border-bottom: 1px solid var(--border);
     transition: padding-left 0.3s ease, background-color 0.3s;
+    flex-wrap: wrap; gap: 10px;
   }
 
   .member-row:hover {
@@ -340,7 +370,7 @@
     text-align: right;
   }
 
-  /* Контакты */
+  /* Contacts */
   .contacts-section {
     text-align: center;
     padding-bottom: 120px;
@@ -367,6 +397,7 @@
     font-family: var(--font-mono); text-transform: uppercase; font-size: 14px; letter-spacing: 1px;
     border-radius: var(--radius);
     transition: all 0.3s ease;
+    min-height: 48px;
   }
   
   .socials a:hover {
@@ -374,15 +405,16 @@
     border-color: var(--text);
   }
 
-  /* Футер */
+  /* Footer */
   footer {
     display: flex; justify-content: space-between; align-items: center;
     padding: 40px;
     border-top: 1px solid var(--border); color: var(--text-muted);
     font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+    flex-wrap: wrap; gap: 10px;
   }
 
-  /* Анимации появления */
+  /* Animations */
   .fade-in {
     opacity: 0;
     transform: translateY(40px);
@@ -394,26 +426,100 @@
     transform: translateY(0);
   }
 
-  /* Мобильная адаптация */
+  /* ========================================= */
+  /* МОБИЛЬНАЯ АДАПТАЦИЯ */
+  /* ========================================= */
   @media (max-width: 768px) {
-    header { padding: 20px; flex-direction: column; gap: 15px; }
-    nav a { margin: 0 10px; font-size: 11px; }
-    .hero { padding: 120px 20px 60px; }
-    .hero-top { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .hero-bottom { flex-direction: column; align-items: flex-start; }
-    .hero h1 { font-size: 42px; }
-    .hero-buttons { width: 100%; }
-    .hero-buttons .btn { width: 100%; justify-content: center; }
-    section { padding: 80px 20px; }
-    .project-card { padding: 30px 20px; }
-    .project-info h3 { font-size: 32px; }
-    .member-row { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .member-role { text-align: left; }
-    .socials { flex-direction: column; }
-    .socials a { width: 100%; }
-    footer { flex-direction: column; gap: 10px; text-align: center; }
-    .marquee { transform: rotate(-2deg) scale(1.05); }
-    .future-projects { padding: 30px 20px; }
+    header { 
+      padding: 16px 20px; 
+      flex-direction: column; 
+      gap: 12px; 
+    }
+    nav { 
+      width: 100%; 
+      justify-content: center; 
+    }
+    nav a { 
+      margin: 0 10px; 
+      font-size: 11px; 
+    }
+    .hero { 
+      padding: 160px 20px 60px; 
+      min-height: auto;
+    }
+    .hero-top { 
+      flex-direction: column; 
+      align-items: flex-start; 
+      gap: 8px; 
+    }
+    .hero-bottom { 
+      flex-direction: column; 
+      align-items: flex-start; 
+      margin-top: 40px;
+    }
+    .hero-buttons { 
+      width: 100%; 
+    }
+    .hero-buttons .btn { 
+      width: 100%; 
+    }
+    section { 
+      padding: 60px 20px; 
+    }
+    .section-header {
+      margin-bottom: 40px;
+    }
+    .project-card { 
+      padding: 30px 20px; 
+      gap: 30px;
+    }
+    .project-action {
+      width: 100%;
+    }
+    .project-action .btn {
+      width: 100%;
+    }
+    .member-row { 
+      flex-direction: column; 
+      align-items: flex-start; 
+      gap: 5px; 
+      padding: 20px 0;
+    }
+    .member-role { 
+      text-align: left; 
+      font-size: 13px;
+    }
+    .socials { 
+      flex-direction: column; 
+      width: 100%;
+    }
+    .socials a { 
+      width: 100%; 
+    }
+    footer { 
+      flex-direction: column; 
+      gap: 10px; 
+      text-align: center; 
+      padding: 30px 20px;
+    }
+    .marquee { 
+      transform: rotate(-2deg) scale(1.05); 
+      font-size: 12px;
+    }
+    .future-projects { 
+      padding: 30px 20px; 
+    }
+  }
+
+  /* Убираем залипание hover-эффектов на тач-устройствах */
+  @media (hover: none) {
+    .btn:hover { background: var(--text); color: var(--bg); }
+    .btn-outline:hover { background: transparent; color: var(--text); }
+    .socials a:hover { background: transparent; color: var(--text); }
+    .member-row:hover { padding-left: 0; background-color: transparent; }
+    .stat-card:hover { border-color: var(--border); }
+    .project-card:hover { border-color: var(--border); }
+    .future-projects:hover { background-color: transparent; border-color: var(--border); }
   }
 </style>
 </head>
@@ -422,14 +528,14 @@
 <header>
   <a href="#" class="logo">NYXON<span>//</span>STUDIO</a>
   <nav>
-    <a href="#about">Студия</a>
-    <a href="#projects">Проекты</a>
-    <a href="#team">Команда</a>
-    <a href="#contacts">Контакты</a>
+    <a href="#about">Studio</a>
+    <a href="#projects">Projects</a>
+    <a href="#team">Team</a>
+    <a href="#contacts">Contacts</a>
   </nav>
 </header>
 
-<!-- Главный экран -->
+<!-- Hero -->
 <section class="hero">
   <div class="hero-top">
     <p>Independent Game Development</p>
@@ -437,26 +543,26 @@
   </div>
   
   <h1>
-    НЕЗАВИСИМАЯ
-    <span>ИГРОВАЯ СТУДИЯ</span>
+    INDEPENDENT
+    <span>GAME STUDIO</span>
   </h1>
 
   <div class="hero-bottom">
     <p class="hero-desc">
-      Nyxon Studio — команда разработчиков, специализирующаяся на создании игр. Мы фокусируемся на атмосферности, качественном нарративе и проработке деталей.
+      Nyxon Studio is a game development team focused on creating immersive experiences. We prioritize atmosphere, strong narrative, and attention to detail.
     </p>
     <div class="hero-buttons">
       <a href="#projects" class="btn">
-        Смотреть проекты <span class="arrow">→</span>
+        View Projects <span class="arrow">→</span>
       </a>
       <a href="https://discord.gg/JDmpxcKYHn" target="_blank" class="btn btn-outline">
-        Наш Discord
+        Join Discord
       </a>
     </div>
   </div>
 </section>
 
-<!-- Бегущая строка -->
+<!-- Marquee -->
 <div class="marquee">
   <div class="marquee-content">
     <span>3D & 2D Games</span>
@@ -464,7 +570,7 @@
     <span>Atmospheric Horror</span>
     <span>Indie Development</span>
     <span>Original Soundtracks</span>
-    <!-- Дублируем для бесшовности -->
+    <!-- Duplicate for seamless loop -->
     <span>3D & 2D Games</span>
     <span>Unreal Engine</span>
     <span>Atmospheric Horror</span>
@@ -473,96 +579,96 @@
   </div>
 </div>
 
-<!-- О студии -->
+<!-- About -->
 <section id="about" class="fade-in">
   <div class="section-header">
-    <h2>О студии</h2>
+    <h2>About the Studio</h2>
     <span class="section-num">[ 01 ]</span>
   </div>
   <div class="about-grid">
     <div class="stat-card">
       <h3>4</h3>
-      <p>Человека в команде</p>
+      <p>Team Members</p>
     </div>
     <div class="stat-card">
       <h3>2D / 3D</h3>
-      <p>Направления разработки</p>
+      <p>Development Focus</p>
     </div>
     <div class="stat-card">
       <h3>UE</h3>
-      <p>Основной движок</p>
+      <p>Primary Engine</p>
     </div>
     <div class="stat-card">
       <h3>100%</h3>
-      <p>Инди-разработка</p>
+      <p>Indie Development</p>
     </div>
   </div>
 </section>
 
-<!-- Проекты -->
+<!-- Projects -->
 <section id="projects" class="fade-in">
   <div class="section-header">
-    <h2>Наши проекты</h2>
+    <h2>Our Projects</h2>
     <span class="section-num">[ 02 ]</span>
   </div>
 
   <div class="project-card">
     <div class="project-info">
-      <div class="project-status">● В разработке</div>
+      <div class="project-status">● In Development</div>
       <h3>Midnight Shelter</h3>
-      <p>Атмосферный 3D-хоррор. Исследуя заброшенный приют, ты зашёл слишком далеко. Мрачные коридоры, давящая тишина и секреты прошлого, которые лучше не тревожить. Твоя задача — узнать, что же случилось в этом месте.</p>
+      <p>An atmospheric 3D horror game. While exploring an abandoned orphanage, you went too far, ignoring the danger. Now your goal is to uncover what happened in this place.</p>
       <div class="tags">
         <span class="tag">3D</span>
-        <span class="tag">Хоррор</span>
+        <span class="tag">Horror</span>
         <span class="tag">Unreal Engine</span>
         <span class="tag">PC</span>
       </div>
     </div>
     <div class="project-action">
-      <a href="https://nyxon-studio.itch.io/" target="_blank" class="btn">Узнать больше <span class="arrow">→</span></a>
+      <a href="https://nyxon-studio.itch.io/" target="_blank" class="btn">Learn More <span class="arrow">→</span></a>
     </div>
   </div>
 
-  <!-- Плашка про будущие проекты -->
+  <!-- Future Projects -->
   <div class="future-projects">
-    <h3>Другие проекты — в планах</h3>
-    <p>В будущем студия планирует расширяться и выпускать новые игры.</p>
+    <h3>More Projects — Planned</h3>
+    <p>The studio plans to expand and release new games in the future.</p>
   </div>
 </section>
 
-<!-- Команда -->
+<!-- Team -->
 <section id="team" class="fade-in">
   <div class="section-header">
-    <h2>Команда</h2>
+    <h2>Team</h2>
     <span class="section-num">[ 03 ]</span>
   </div>
   
   <div class="team-list">
     <div class="member-row">
-      <div class="member-name">Михаил</div>
-      <div class="member-role">Директор / 3D-моделлер</div>
+      <div class="member-name">Mikhail</div>
+      <div class="member-role">Director / 3D Artist</div>
     </div>
     <div class="member-row">
-      <div class="member-name">Давид</div>
-      <div class="member-role">Программист (UE)</div>
+      <div class="member-name">David</div>
+      <div class="member-role">Programmer (UE)</div>
     </div>
     <div class="member-row">
-      <div class="member-name">Савватий</div>
-      <div class="member-role">Художник / Концепт-арт</div>
+      <div class="member-name">Savvatiy</div>
+      <div class="member-role">Artist / Concept Art</div>
     </div>
     <div class="member-row">
-      <div class="member-name">Дмитрий</div>
-      <div class="member-role">Звукорежиссёр</div>
+      <div class="member-name">Dmitry</div>
+      <div class="member-role">Sound Designer</div>
     </div>
   </div>
 </section>
 
-<!-- Контакты -->
+<!-- Contacts -->
 <section id="contacts" class="contacts-section fade-in">
   <div class="section-header" style="justify-content: center; border: none; margin-bottom: 20px;">
-    <h2>Связаться с нами</h2>
+    <h2>Contact Us</h2>
   </div>
-  <p>Открыты к коллаборациям и фидбеку</p>
+  <p>Open to collaborations and feedback</p>
   
   <div class="socials">
     <a href="https://discord.gg/JDmpxcKYHn" target="_blank">Discord</a>
@@ -580,7 +686,7 @@
 </footer>
 
 <script>
-  // Плавное появление при скролле
+  // Fade-in on scroll
   const observerOptions = {
     root: null,
     rootMargin: '0px',
