@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyxon Studio — Разработка игр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --surface: #0d0d0d;
+    --text: #ffffff;
+    --text-muted: #888888;
+    --accent: #ff3333; 
+    --border: #1f1f1f;
+    --font-mono: 'Space Mono', monospace;
+    --radius: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Хедер */
+  header {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(5, 5, 5, 0.85);
+    backdrop-filter: blur(12px);
+    padding: 24px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .logo { 
+    font-family: var(--font-mono);
+    font-size: 18px; font-weight: 700; letter-spacing: 2px; 
+    color: var(--text); text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  
+  .logo span { color: var(--accent); }
+
+  nav a {
+    color: var(--text-muted); text-decoration: none; margin-left: 40px;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
+    transition: color 0.3s; font-family: var(--font-mono);
+  }
+  
+  nav a:hover { color: var(--text); }
+
+  /* Главный экран (Hero) */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 150px 40px 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+  }
+  
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 80% 20%, rgba(255, 51, 51, 0.04) 0%, transparent 50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero-top {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px; margin-bottom: 40px;
+  }
+
+  .hero-top p {
+    font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 100px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .hero h1 span {
+    display: block;
+    color: var(--text);
+  }
+
+  .hero-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-top: 60px; flex-wrap: wrap; gap: 40px;
+  }
+
+  .hero-desc {
+    max-width: 500px;
+    font-size: 16px; color: var(--text-muted);
+  }
+
+  .hero-buttons {
+    display: flex; flex-wrap: wrap; gap: 15px;
+  }
+
+  /* Кнопки */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 36px;
+    background: var(--text); color: var(--bg); 
+    text-decoration: none; font-family: var(--font-mono); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; font-size: 13px;
+    border: 1px solid var(--text);
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .btn:hover {
+    background: transparent; color: var(--text);
+  }
+
+  .btn-outline {
+    background: transparent; color: var(--text);
+  }
+  
+  .btn-outline:hover {
+    background: var(--text); color: var(--bg);
+  }
+
+  .btn:hover .arrow { transform: translateX(5px); }
+  .arrow { transition: transform 0.3s ease; }
+
+  /* Бегущая строка */
+  .marquee {
+    background: var(--text);
+    color: var(--bg);
+    padding: 15px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transform: rotate(-1deg) scale(1.02);
+    margin: 40px 0;
+  }
+
+  .marquee-content {
+    display: flex;
+    animation: scroll 20s linear infinite;
+  }
+
+  .marquee-content span {
+    margin: 0 20px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  
+  .marquee-content span::after {
+    content: '✦';
+    font-size: 18px;
+  }
+
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Общие стили секций */
+  section { 
+    padding: 120px 40px; 
+    max-width: 1400px; 
+    margin: 0 auto; 
+  }
+  
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 60px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+
+  h2 {
+    font-size: 32px; font-weight: 600; 
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .section-num {
+    font-family: var(--font-mono); color: var(--text-muted); font-size: 14px;
+  }
+
+  /* О студии (Статистика) */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+  }
+
+  .stat-card {
+    border-left: 2px solid var(--border);
+    padding-left: 20px;
+    transition: border-color 0.3s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--accent);
+  }
+
+  .stat-card h3 {
+    font-size: 48px; font-weight: 800; color: var(--text);
+    line-height: 1; margin-bottom: 10px;
+  }
+
+  .stat-card p {
+    font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* Проекты */
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 50px;
+    display: flex; flex-wrap: wrap; gap: 40px;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.3s;
+  }
+
+  .project-card:hover {
+    border-color: #444;
+  }
+
+  .project-info {
+    flex: 1 1 500px;
+  }
+
+  .project-status {
+    display: inline-block;
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  .project-info h3 {
+    font-size: 42px; margin-bottom: 20px; color: var(--text);
+    text-transform: uppercase; letter-spacing: -1px;
+  }
+
+  .project-info p {
+    color: var(--text-muted); font-size: 16px; margin-bottom: 30px; max-width: 600px;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; }
+  
+  .tag {
+    padding: 6px 14px;
+    border: 1px solid var(--border); 
+    color: var(--text);
+    font-family: var(--font-mono); font-size: 11px; 
+    text-transform: uppercase; letter-spacing: 1px;
+    border-radius: 4px;
+  }
+
+  .project-action {
+    flex: 0 0 auto;
+  }
+
+  /* Плашка "Другие проекты" */
+  .future-projects {
+    margin-top: 40px;
+    padding: 40px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+
+  .future-projects:hover {
+    border-color: #444;
+    background-color: var(--surface);
+  }
+
+  .future-projects h3 {
+    font-size: 20px; font-weight: 600; color: var(--text);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .future-projects p {
+    font-family: var(--font-mono); font-size: 14px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  /* Команда */
+  .team-list {
+    display: flex; flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .member-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 30px 0;
+    border-bottom: 1px solid var(--border);
+    transition: padding-left 0.3s ease, background-color 0.3s;
+  }
+
+  .member-row:hover {
+    padding-left: 20px;
+    background-color: var(--surface);
+  }
+
+  .member-name {
+    font-size: 24px; font-weight: 600; color: var(--text);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .member-role {
+    font-family: var(--font-mono); font-size: 14px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    text-align: right;
+  }
+
+  /* Контакты */
+  .contacts-section {
+    text-align: center;
+    padding-bottom: 120px;
+  }
+
+  .contacts-section h2 {
+    margin-bottom: 20px;
+  }
+
+  .contacts-section p {
+    color: var(--text-muted); margin-bottom: 50px;
+    font-family: var(--font-mono); font-size: 14px;
+  }
+
+  .socials {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;
+  }
+  
+  .socials a {
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 40px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); text-decoration: none;
+    font-family: var(--font-mono); text-transform: uppercase; font-size: 14px; letter-spacing: 1px;
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+  }
+  
+  .socials a:hover {
+    background: var(--text); color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* Футер */
+  footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 40px;
+    border-top: 1px solid var(--border); color: var(--text-muted);
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  /* Анимации появления */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Мобильная адаптация */
+  @media (max-width: 768px) {
+    header { padding: 20px; flex-direction: column; gap: 15px; }
+    nav a { margin: 0 10px; font-size: 11px; }
+    .hero { padding: 120px 20px 60px; }
+    .hero-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .hero-bottom { flex-direction: column; align-items: flex-start; }
+    .hero h1 { font-size: 42px; }
+    .hero-buttons { width: 100%; }
+    .hero-buttons .btn { width: 100%; justify-content: center; }
+    section { padding: 80px 20px; }
+    .project-card { padding: 30px 20px; }
+    .project-info h3 { font-size: 32px; }
+    .member-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .member-role { text-align: left; }
+    .socials { flex-direction: column; }
+    .socials a { width: 100%; }
+    footer { flex-direction: column; gap: 10px; text-align: center; }
+    .marquee { transform: rotate(-2deg) scale(1.05); }
+    .future-projects { padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">NYXON<span>//</span>STUDIO</a>
+  <nav>
+    <a href="#about">Студия</a>
+    <a href="#projects">Проекты</a>
+    <a href="#team">Команда</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+</header>
+
+<!-- Главный экран -->
+<section class="hero">
+  <div class="hero-top">
+    <p>Independent Game Development</p>
+    <p>Est. 2024</p>
+  </div>
+  
+  <h1>
+    НЕЗАВИСИМАЯ
+    <span>ИГРОВАЯ СТУДИЯ</span>
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Nyxon Studio — команда разработчиков, специализирующаяся на создании игр. Мы фокусируемся на атмосферности, качественном нарративе и проработке деталей.
+    </p>
+    <div class="hero-buttons">
+      <a href="#projects" class="btn">
+        Смотреть проекты <span class="arrow">→</span>
+      </a>
+      <a href="https://discord.gg/JDmpxcKYHn" target="_blank" class="btn btn-outline">
+        Наш Discord
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Бегущая строка -->
+<div class="marquee">
+  <div class="marquee-content">
+    <span>3D & 2D Games</span>
+    <span>Unreal Engine</span>
+    <span>Atmospheric Horror</span>
+    <span>Indie Development</span>
+    <span>Original Soundtracks</span>
+    <!-- Дублируем для бесшовности -->
+    <span>3D & 2D Games</span>
+    <span>Unreal Engine</span>
+    <span>Atmospheric Horror</span>
+    <span>Indie Development</span>
+    <span>Original Soundtracks</span>
+  </div>
+</div>
+
+<!-- О студии -->
+<section id="about" class="fade-in">
+  <div class="section-header">
+    <h2>О студии</h2>
+    <span class="section-num">[ 01 ]</span>
+  </div>
+  <div class="about-grid">
+    <div class="stat-card">
+      <h3>4</h3>
+      <p>Человека в команде</p>
+    </div>
+    <div class="stat-card">
+      <h3>2D / 3D</h3>
+      <p>Направления разработки</p>
+    </div>
+    <div class="stat-card">
+      <h3>UE</h3>
+      <p>Основной движок</p>
+    </div>
+    <div class="stat-card">
+      <h3>100%</h3>
+      <p>Инди-разработка</p>
+    </div>
+  </div>
+</section>
+
+<!-- Проекты -->
+<section id="projects" class="fade-in">
+  <div class="section-header">
+    <h2>Наши проекты</h2>
+    <span class="section-num">[ 02 ]</span>
+  </div>
+
+  <div class="project-card">
+    <div class="project-info">
+      <div class="project-status">● В разработке</div>
+      <h3>Midnight Shelter</h3>
+      <p>Атмосферный 3D-хоррор. Исследуя заброшенный приют, ты зашёл слишком далеко. Мрачные коридоры, давящая тишина и секреты прошлого, которые лучше не тревожить. Твоя задача — узнать, что же случилось в этом месте.</p>
+      <div class="tags">
+        <span class="tag">3D</span>
+        <span class="tag">Хоррор</span>
+        <span class="tag">Unreal Engine</span>
+        <span class="tag">PC</span>
+      </div>
+    </div>
+    <div class="project-action">
+      <a href="https://nyxon-studio.itch.io/" target="_blank" class="btn">Узнать больше <span class="arrow">→</span></a>
+    </div>
+  </div>
+
+  <!-- Плашка про будущие проекты -->
+  <div class="future-projects">
+    <h3>Другие проекты — в планах</h3>
+    <p>В будущем студия планирует расширяться и выпускать новые игры.</p>
+  </div>
+</section>
+
+<!-- Команда -->
+<section id="team" class="fade-in">
+  <div class="section-header">
+    <h2>Команда</h2>
+    <span class="section-num">[ 03 ]</span>
+  </div>
+  
+  <div class="team-list">
+    <div class="member-row">
+      <div class="member-name">Михаил</div>
+      <div class="member-role">Директор / 3D-моделлер</div>
+    </div>
+    <div class="member-row">
+      <div class="member-name">Давид</div>
+      <div class="member-role">Программист (UE)</div>
+    </div>
+    <div class="member-row">
+      <div class="member-name">Савватий</div>
+      <div class="member-role">Художник / Концепт-арт</div>
+    </div>
+    <div class="member-row">
+      <div class="member-name">Дмитрий</div>
+      <div class="member-role">Звукорежиссёр</div>
+    </div>
+  </div>
+</section>
+
+<!-- Контакты -->
+<section id="contacts" class="contacts-section fade-in">
+  <div class="section-header" style="justify-content: center; border: none; margin-bottom: 20px;">
+    <h2>Связаться с нами</h2>
+  </div>
+  <p>Открыты к коллаборациям и фидбеку</p>
+  
+  <div class="socials">
+    <a href="https://discord.gg/JDmpxcKYHn" target="_blank">Discord</a>
+    <a href="https://x.com/NyxonStudio" target="_blank">X (Twitter)</a>
+    <a href="https://www.youtube.com/@NuxonStudiooriginal" target="_blank">YouTube</a>
+    <a href="https://www.tiktok.com/@nyxonstudio?_r=1&_t=ZS-9C8YMW2Ab93" target="_blank">TikTok</a>
+    <a href="https://nyxon-studio.itch.io/" target="_blank">itch.io</a>
+    <a href="mailto:nyxonstudio.team@gmail.com">Email</a>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Nyxon Studio</div>
+  <div>Made with passion for games</div>
+</footer>
+
+<script>
+  // Плавное появление при скролле
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.1
+  };
+
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.fade-in').forEach(section => {
+    observer.observe(section);
+  });
+</script>
+
+</body>
+</html>
